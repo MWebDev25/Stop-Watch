@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Basic document setup -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Stopwatch</title>
+    <style>
+        /* Reset default browser styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Center the stopwatch vertically/horizontally */
+        body {
+            background: #e0e0e0;
+            font-family: 'Segment7Standard', monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Import retro 7-segment display font */
+        @font-face {
+            font-family: 'Segment7Standard';
+            src: url('https://cdn.jsdelivr.net/npm/segment7@1.0.0/Segment7Standard.woff2') format('woff2');
+        }
+        
+        .stopwatch-heading {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: #333;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        }
+
+        /* Main container with neumorphic shadows */
+        .stopwatch {
+            background: #d4d4d4;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 5px 5px 15px #bebebe,
+                       -5px -5px 15px #ffffff;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        /* LCD-style time display */
+        .time {
+            background: #a5c05b;
+            color: #1a3210;
+            font-size: 3.5rem;
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-family: 'Segment7Standard';
+            box-shadow: inset 3px 3px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Button container layout */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* Tactile button styling */
+        .controls button {
+            background: #4a4a4a;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            box-shadow: 3px 3px 5px #bebebe,
+                       -3px -3px 5px #ffffff;
+            transition: all 0.2s;
+        }
+
+        /* Button press effect */
+        .controls button:active {
+            box-shadow: inset 3px 3px 5px rgba(0,0,0,0.2);
+            transform: translateY(2px);
+        }
+
+        /* Individual button colors */
+        #startBtn { background: #4CAF50; }
+        #stopBtn { background: #F44336; }
+        #resetBtn { background: #2196F3; }
+
+        /* Mobile responsiveness */
+        @media (max-width: 480px) {
+            .time {
+                font-size: 2.5rem;
+                padding: 10px 20px;
+            }
+            .controls button {
+                width: 45px;
+                height: 45px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Stopwatch UI -->
+    <div class="stopwatch">
+        <h1 class="stopwatch-heading">STOPWATCH</h1>
+        <div class="time" id="timer-display">00:00:00</div>
+        <div class="controls">
+            <button id="startBtn">Start</button>
+            <button id="stopBtn">Stop</button>
+            <button id="resetBtn">Restart</button>
+        </div>
+    </div>
+
+    <script>
+        // Time tracking variables
+        let hours = 0;
+        let minutes = 0;
+        let seconds = 0;
+        
+        // DOM elements
+        let timerDisplay = document.getElementById("timer-display");
+        let startBtn = document.getElementById("startBtn");
+        let stopBtn = document.getElementById("stopBtn");
+        let resetBtn = document.getElementById("resetBtn");
+        let timer = null; // Timer reference
+
+        // Start button logic
+        startBtn.addEventListener("click", function() {
+            if (timer !== null) {
+                clearInterval(timer);
+            }
+            timer = setInterval(startTimer, 1000); // Update every second
+        });
+
+        // Stop button logic
+        stopBtn.addEventListener("click", function() {
+            clearInterval(timer);
+        });
+
+        // Reset button logic
+        resetBtn.addEventListener("click", function() {
+            clearInterval(timer);
+            hours = minutes = seconds = 0;
+            timerDisplay.innerHTML = "00:00:00";
+        });
+
+        // Core timer function
+        function startTimer() {
+            seconds++;
+            if (seconds == 60) {
+                seconds = 0;
+                minutes++;
+                if (minutes == 60) {
+                    minutes = 0;
+                    hours++;
+                }
+            }
+
+            // Format with leading zeros
+            let hrs = hours < 10 ? "0" + hours : hours;
+            let min = minutes < 10 ? "0" + minutes : minutes;
+            let sec = seconds < 10 ? "0" + seconds : seconds;
+
+            // Update display
+            timerDisplay.innerHTML = `${hrs}:${min}:${sec}`;
+        }
+    </script>
+</body>
+</html>
